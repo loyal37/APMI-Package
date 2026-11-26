@@ -1,5 +1,23 @@
 # APMI Package session log
 
+## 2026-11-26 · Core 0.2.3 source verification
+
+Compiled MeshSkinner and both merged-skeleton shaders with warnings treated as errors. Python syntax checks passed for the deployment and runtime tests. All 18 Core source file hashes matched the tested deployment manifest under `build/deployment-20261126-204355-5b657f/`.
+
+## 2026-11-26 · Core 0.2.3 merged skeletons
+
+Used EFMI Core 1.51 and the current LoyalTools EFMI exporter for the shared group and private range layout. Matched all 29 draws for the current role in native AP frame 76050 to 11 dispatches. Implemented native AP palette capture and current/previous resolution in `MergedSkeleton.ini`, `MergedSkeletonCapture.hlsl` and `MergedSkeletonResolve.hlsl`. A high-draw frame exposed contention with the ordinary palette pool during a moved source's draw. The final merged path resolves bound native buffers using its own retained poses.
+
+Both HLSL stages compiled to cs_5_0. The published Launcher fixture initialized successfully, verified two instances with a one-slot ordinary palette pool and kept native geometry when the donor was absent or ambiguous. Ordinary F10, F11, resizing, indexed instancing and previous-pose tests passed. Final reports are Launcher `build/tests/0a4543609b/merged-skeleton-evidence.json` and `build/tests/a2885cb991/core-evidence.json`.
+
+At 20:43 deployed Core 0.2.3 into the existing launcher package with backup `build/deployment-20261126-204355-5b657f/`. AP on XXMI 1.3.3 drew the edited depth and clothing in frame 175242, with maximum current and previous pose errors of `2.384e-7`. The moved hair part drew via its target IB at calls 631, 636 and 727. Frame 175586 verified restoration of the existing mod. Evidence is Launcher `build/apmi-merged-skeleton/live-262f92eb/verification.json`.
+
+## 2026-11-26 · LoyalTools integration
+
+Activated the existing APMI preset for DrawIB and whole-frame extraction, import, texture marks and Generate Mod. Blender 4.5.7 matched all 61 unedited buffers from 15 AP components. The installed 1.8.2-based plugin passed the `d9cf7935` sample with manual Slot marks, re-extraction and an edited vertex. EFMI and ZZMI export regressions passed. Add-on reports are under `test-output/apmi-20261126/` in the LoyalTools workspace.
+
+The export uses the Core 0.2.2 component API and ordinary EFMI `ps-tN` assignments. Native shader `fd842ee167f9a4a6` samples the RGBA tint mask at `ps-t3` and the shared lighting ramp at `ps-t2`. The mask is auto-marked as `MaterialMap`. The ramp is a manual candidate. On Launcher 0.2.0 and XXMI 1.3.3, frame 704142 bound the three exported textures with byte-exact mip 0 data. Frame 704393 restored native draws after archiving the temporary mod. Evidence is launcher `build/apmi-loyaltools-textures/live-material/verified.json`. See [workflow](../docs/LOYALTOOLS_PLAN.md).
+
 ## 2026-11-26 · Initial source submission
 
 The user requested a source submission for APMI Package while preparing the separate Launcher release. Compared EFMI-Package's configuration and Core layout. Recorded upstream provenance, retained its GPL-3.0 license, and prepared the APMI runtime configuration and authoring tools for the source repository.

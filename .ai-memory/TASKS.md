@@ -7,8 +7,9 @@
 - [x] Follow the user's EFMI merged-skeleton template for INI entry points, draw command lists and LoyalTools resource names. Move all compute commands into Core 0.2.2.
 - [x] Extract and round-trip the current character's `d9cf7935` component. Test the generated template against real AP draws and confirm restoration after removing the temporary mod.
 - [x] Prepare and present the LoyalTools integration plan before add-on changes.
-- [ ] Broaden real-game coverage to edited meshes, other characters and LOD transitions.
-- [ ] Capture the same character's palettes in one frame and verify the per-component bone mapping for a merged-skeleton export mode.
-- [ ] Integrate into LoyalTools after scope is agreed with the user.
+- [x] Integrate the existing LoyalTools APMI preset and verify extraction, import, automatic and manual Slot marks, blueprint export and the current character's main shading bindings.
+- [x] Build AP merged-skeleton capture and resolve, expose it in LoyalTools, and verify cross-component edits and geometry on the current role.
+- [ ] Broaden real-game coverage to additional mesh edits, other characters and LOD transitions.
+- [x] Capture the same character's palettes in one frame and verify the per-component bone mapping for merged-skeleton export.
 
 Work locally. Use captured AP rest geometry and component bone palettes as the authoring inputs.

@@ -47,7 +47,8 @@ def set_motion_shader(runtime, motion_vs):
         f'[ShaderOverridePreviousPositionFixture]\nhash = {motion_vs}\nfilter_index = 2\n')
 
 
-def start(fixture, mcp_case, client_type, shader, name, mod=None, motion_vs=None, *, instanced=False):
+def start(fixture, mcp_case, client_type, shader, name, mod=None, motion_vs=None, *,
+          instanced=False, merged=0, palette_pool_size=None):
     folder, session, settings = mcp_case(name, frames=4000)
     runtime = Path(settings['RuntimeDirectory'])
     shutil.copy2(shader, folder / 'native-skin.cso')
@@ -55,9 +56,15 @@ def start(fixture, mcp_case, client_type, shader, name, mod=None, motion_vs=None
         shutil.copytree(mod, runtime / 'Mods' / 'Model')
     if motion_vs:
         set_motion_shader(runtime, motion_vs)
-    if instanced:
+    if palette_pool_size is not None:
+        api = runtime / 'Core/APMI/API.ini'
+        source = api.read_text()
+        assert 'pool_size = 128' in source
+        api.write_text(source.replace('pool_size = 128', f'pool_size = {palette_pool_size}', 1))
+    if instanced or merged:
         ini = folder / 'APMIDx11Test.exe.ini'
-        ini.write_text(ini.read_text(encoding='utf-16') + 'instanced=1\n', encoding='utf-16')
+        ini.write_text(ini.read_text(encoding='utf-16') + f'instanced={int(instanced)}\nmerged={merged}\n',
+                       encoding='utf-16')
     worker = fixture.finish(fixture.launch(session), session, 'initialized')
     assert worker['McpReady'], worker
     settings_path = folder / 'settings.json'
@@ -101,7 +108,7 @@ def main():
     from mcp_integration import McpClient, mcp_case, show_fixture
 
     fixture.compile_fixtures()
-    report = {'core': '0.2.2', 'scenarios': []}
+    report = {'core': '0.2.3', 'scenarios': []}
     try:
         folder, runtime, pid, client = start(fixture, mcp_case, McpClient, args.native_shader, 'native-skin')
         try:
@@ -139,8 +146,12 @@ def main():
             folder, runtime, pid, client = start(fixture, mcp_case, McpClient, args.native_shader,
                                                  name, mod, motion_vs, instanced=mixed)
             try:
-                cap = client.call('apmi_capture_frame', contents='buffers')
-                output = skin_dispatches(client, 'xxmi')
+                # Registration and the first previous pose can follow worker readiness.
+                for _ in range(8):
+                    cap = client.call('apmi_capture_frame', contents='buffers')
+                    output = skin_dispatches(client, 'xxmi')
+                    if len(output) == 2:
+                        break
                 if len(output) != 2:
                     listing = client.call('apmi_list_draws', call='Dispatch')
                     report['dispatch_details'] = [
